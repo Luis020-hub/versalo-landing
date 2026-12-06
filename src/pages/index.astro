@@ -45,16 +45,16 @@ const ogImage = new URL('/og-image.png', Astro.site).href;
 
       <section class="wrap benefits" aria-label="Benefits">
         <article>
-          <h2>One click, whole store</h2>
-          <p>Products, collections, blog posts, emails and checkout are translated together, so shoppers never hit an English dead end.</p>
+          <h2>Live in 10 minutes, not 10 weeks</h2>
+          <p>Install from the Shopify App Store, pick your languages, click once. Up to 2,500 products, every collection page and the checkout are translated in a single pass.</p>
         </article>
         <article>
-          <h2>Found on Google in every language</h2>
-          <p>Each language gets its own indexable URL, translated meta tags and hreflang, so new markets find you without extra ad spend.</p>
+          <h2>30 new Google storefronts</h2>
+          <p>Each language gets its own indexable URL with translated titles, meta descriptions and hreflang tags, so shoppers searching in German or Japanese land on a page in their language.</p>
         </article>
         <article>
-          <h2>Stays in sync on its own</h2>
-          <p>Add a product or change a price and Versalo updates all 30 languages automatically. Edit any line yourself when you want a human touch.</p>
+          <h2>Zero manual updates</h2>
+          <p>Add a product or change a price and all 30 languages update within 5 minutes. Fix any line by hand in the visual editor, and Versalo keeps your edit on every future sync.</p>
         </article>
       </section>
 
@@ -77,12 +77,12 @@ const ogImage = new URL('/og-image.png', Astro.site).href;
         <form id="lead-form" novalidate>
           <div class="field">
             <label for="name">Name</label>
-            <input id="name" name="name" type="text" autocomplete="name" aria-describedby="name-error" />
+            <input id="name" name="name" type="text" autocomplete="name" maxlength="100" aria-describedby="name-error" />
             <span class="error" id="name-error" role="alert"></span>
           </div>
           <div class="field">
             <label for="email">Email</label>
-            <input id="email" name="email" type="email" autocomplete="email" inputmode="email" aria-describedby="email-error" />
+            <input id="email" name="email" type="email" autocomplete="email" maxlength="254" inputmode="email" aria-describedby="email-error" />
             <span class="error" id="email-error" role="alert"></span>
           </div>
           <button class="btn" type="submit">Start free trial</button>
@@ -103,15 +103,21 @@ const ogImage = new URL('/og-image.png', Astro.site).href;
         var nameErr = document.getElementById('name-error');
         var emailErr = document.getElementById('email-error');
         var success = document.getElementById('success');
-        var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+        // ASCII-only local part and domain, no consecutive dots, TLD with 2+ letters
+        var EMAIL_RE = /^[A-Za-z0-9._%+-]+@(?:[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?\.)+[A-Za-z]{2,}$/;
+        var submitted = false;
 
         function setError(input, el, msg) {
           el.textContent = msg;
           input.setAttribute('aria-invalid', msg ? 'true' : 'false');
         }
 
+        name.addEventListener('input', function () { if (nameErr.textContent) setError(name, nameErr, ''); });
+        email.addEventListener('input', function () { if (emailErr.textContent) setError(email, emailErr, ''); });
+
         form.addEventListener('submit', function (e) {
           e.preventDefault();
+          if (submitted) return;
           var n = name.value.trim();
           var m = email.value.trim();
           var ok = true;
@@ -119,7 +125,7 @@ const ogImage = new URL('/og-image.png', Astro.site).href;
           if (!n) { setError(name, nameErr, 'Please enter your name.'); ok = false; }
           else setError(name, nameErr, '');
 
-          if (!EMAIL_RE.test(m)) { setError(email, emailErr, 'Please enter a valid email address.'); ok = false; }
+          if (!EMAIL_RE.test(m) || m.indexOf('..') !== -1) { setError(email, emailErr, 'Please enter a valid email address.'); ok = false; }
           else setError(email, emailErr, '');
 
           if (!ok) {
@@ -127,9 +133,11 @@ const ogImage = new URL('/og-image.png', Astro.site).href;
             return;
           }
 
+          submitted = true;
           window.dataLayer = window.dataLayer || [];
           window.dataLayer.push({event: "generate_lead", plan: "starter"});
 
+          success.textContent = 'Thanks, ' + n + '! Check your inbox to finish setting up Versalo.';
           form.hidden = true;
           success.hidden = false;
         });
@@ -171,7 +179,7 @@ const ogImage = new URL('/og-image.png', Astro.site).href;
   .benefits p { margin: 0; color: #3b4a44; }
   .pricing { display: flex; justify-content: center; padding-bottom: 56px; }
   .card { background: #0f3d2e; color: #fff; border-radius: 16px; padding: 28px; width: 100%; max-width: 360px; }
-  .card h2 { margin: 0; font-size: 1.1rem; text-transform: uppercase; letter-spacing: .08em; color: #b7e4cf; }
+  .card h2 { margin: 0; font-size: 1.3rem; letter-spacing: .02em; color: #b7e4cf; }
   .price { margin: 8px 0 16px; font-size: 1.1rem; }
   .price strong { font-size: 3rem; letter-spacing: -0.03em; }
   .card ul { padding-left: 20px; margin: 0 0 24px; }
