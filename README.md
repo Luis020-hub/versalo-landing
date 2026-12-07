@@ -18,7 +18,6 @@ One-page landing page for **Versalo**, a fictional app that translates Shopify s
 | Check | Result |
 |---|---|
 | PageSpeed Insights (mobile) | 100 Performance · 100 Accessibility · 100 Best Practices · 100 SEO |
-| Automated tests | 7 Playwright tests at 390px, run on every push |
 | Page weight | ~8 KB HTML, no external fonts or JS libraries |
 
 ## Decisions
@@ -29,38 +28,28 @@ One-page landing page for **Versalo**, a fictional app that translates Shopify s
 - **One conversion per signup.** A `submitted` guard stops double-clicks from pushing `generate_lead` twice, so analytics don't count one lead as two.
 - **Safe output.** The visitor's name is shown with `textContent`, so HTML in the name field is never executed.
 
-## Tests
+## Testing
 
-`tests/landing.spec.js` runs in Chromium at 390×844 and checks:
-
-- exact headline, 3 benefits, Starter plan and price
-- SEO and Open Graph tags, with absolute canonical and image URLs
-- no horizontal scroll at 390px
-- errors for empty fields, spaces-only name and invalid emails
-- valid signup: success message, same URL, and exactly one `generate_lead` after a double-click and a repeated submit
-- HTML in the name is rendered as text
+Tested at 390px width: errors for empty fields, a spaces-only name and invalid emails; success message without reload; a single `generate_lead` in `window.dataLayer` after a double-click; meta, Open Graph and canonical tags checked on the live site; PageSpeed mobile run on the live URL.
 
 ## Run locally
 
 ```bash
 npm install
-npm run dev                          # http://localhost:4321
-npx playwright install chromium      # first time only
-npm test                             # builds, serves and runs the tests
+npm run dev      # http://localhost:4321
+npm run build    # outputs to dist/
 ```
 
 ## Deploy
 
-Deployed on Netlify from `main`. Build settings live in `netlify.toml`.
+Deployed on Netlify from `main` (build command `npm run build`, publish directory `dist`).
 
 Set the environment variable `SITE_URL` to the site's public URL (e.g. `https://versalo-luis.netlify.app`). It is used for the canonical and Open Graph URLs.
 
 ## Project structure
 
 ```
-src/pages/index.astro      page, styles and form script
-public/                    og-image.png, favicon.svg, robots.txt
-tests/landing.spec.js      Playwright tests
-.github/workflows/ci.yml   runs the tests on every push
-netlify.toml               build settings and HTTP headers
+src/pages/index.astro    page, styles and form script
+public/                  og-image.png, favicon.svg, robots.txt
+astro.config.mjs         site URL and build options
 ```
